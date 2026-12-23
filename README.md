@@ -11,7 +11,7 @@ Differences from the original generator:
 - The finished character can be downloaded as a PDF or Markdown file, both created in the browser. They include the full character sheet and an annex of all the decisions taken during creation.
 - A _House Rule_ creation mode, where attributes cannot go above 11 and skills cannot go above +4 during creation.
 
-To update the online version after changing the code, run `yarn install` and then `yarn deploy`.
+The online version is updated automatically after every merge into `master`. To update it by hand, run `yarn install` and then `yarn deploy`.
 
 This project is based on the character generator created by [azjerei](https://github.com/azjerei) and by [conan2d20](https://github.com/conan2d20)
 
