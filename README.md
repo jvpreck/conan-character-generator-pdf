@@ -4,7 +4,7 @@
 
 # Conan 2d20 Character Generator
 
-This project is based on the character generator created by [azjerei](https://github.com/azjerei)
+This project is based on the character generator created by [azjerei](https://github.com/azjerei) and by [conan2d20](https://github.com/conan2d20)
 
 ---
 
