@@ -1,11 +1,11 @@
 ﻿import * as React from 'react';
 import { character, CreationMode } from '../common/character';
+import { CreationStep } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
 import { CheckBox } from '../components/checkBox';
 import { CopyrightDisclaimer } from '../components/CopyrightDisclaimer';
-import { PDFNotice } from '../components/PDFNotice';
 import { CreationModesHelper } from '../helpers/creationModes';
 import { Source, SourcesHelper } from '../helpers/sources';
 import { IPageProperties, PageIdentity } from './pageFactory';
@@ -46,7 +46,6 @@ export class OptionsPage extends React.Component<IPageProperties, {}> {
           Select sources and creation options below.
           <br />
           Ask your GM for available sources and options.
-          <PDFNotice />
         </div>
         <div>
           <div
@@ -126,6 +125,12 @@ export class OptionsPage extends React.Component<IPageProperties, {}> {
 
   private selectMode(mode: CreationMode) {
     character.creationMode = mode;
+
+    const { name: modeName } = CreationModesHelper.getModes().filter((m) => m.id === mode)[0];
+    const sources = SourcesHelper.getSources().filter((s) => character.hasSource(s.id));
+    character.decide(CreationStep.Options, 'Creation mode', modeName);
+    character.decide(CreationStep.Options, 'Sources', sources.map((s) => s.name).join(', '));
+    character.decide(CreationStep.Options, 'Weed of Sorcery rule', character.useWeedOfSorcery ? 'Yes' : 'No');
 
     if (character.creationMode === CreationMode.NoGods) {
       character.attributes.forEach((attr) => {

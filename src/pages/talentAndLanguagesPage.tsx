@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -130,6 +131,12 @@ export class TalentAndLanguagesPage extends React.Component<IPageProperties, {}>
       this._languages.forEach((lang) => {
         character.addLanguage(lang);
       });
+
+      character.decide(CreationStep.TalentAndLanguages, 'Talent', this._talent);
+      if (character.ancientBloodline) {
+        character.decide(CreationStep.TalentAndLanguages, 'Ancient bloodline', this._bloodline);
+      }
+      character.decide(CreationStep.TalentAndLanguages, 'Languages', this._languages.join(', '));
 
       Navigation.navigateToPage(PageIdentity.FortunePoints);
     } else {

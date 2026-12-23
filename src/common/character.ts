@@ -5,17 +5,26 @@ import { Education, EducationsHelper } from '../helpers/educations';
 import { ExiledBackground } from '../helpers/exiledBackgrounds';
 import { HomeLand, HomelandsHelper } from '../helpers/homelands';
 import { Nature, NaturesHelper } from '../helpers/natures';
-import { Skill } from '../helpers/skills';
+import { Skill, SkillsHelper } from '../helpers/skills';
 import { Source } from '../helpers/sources';
 import { StoriesHelper } from '../helpers/stories';
 import { TalentsHelper } from '../helpers/talents';
 import { WarStoriesHelper } from '../helpers/warStories';
+import { CreationStep, DecisionMethod, IDecision, IStepEffects } from './decisionLog';
 
 export enum CreationMode {
   Normal,
   NoGods,
   Random,
   AllRandom,
+  HouseRule,
+}
+
+export interface ICreationLimits {
+  attribute: number;
+  skill: number;
+  /** When set, attributes above the limit are reduced to it. Otherwise they lead to an Ancient Bloodline. */
+  capAttributes: boolean;
 }
 
 export enum Gender {
@@ -54,6 +63,16 @@ export class CharacterTalent {
   }
 }
 
+interface ICharacterState {
+  attributes: number[];
+  skills: { expertise: number; focus: number }[];
+  talents: { [name: string]: number };
+  languages: string[];
+  equipment: string[];
+  spells: string[];
+  fortunePoints: number;
+}
+
 class Step {
   page: number;
   character: Character;
@@ -67,6 +86,7 @@ class Step {
 export class Character {
   private _attributeInitialValue: number = 7;
   private _steps: Step[];
+  private _baseline: ICharacterState;
 
   public sources: Source[];
   public creationMode: CreationMode = CreationMode.Normal;
@@ -116,6 +136,8 @@ export class Character {
   public useWeedOfSorcery: boolean;
   public pageQueue: number[];
   public exiledBackground: ExiledBackground;
+  public decisions: IDecision[] = [];
+  public stepEffects: IStepEffects[] = [];
 
   constructor() {
     this.attributes.push(new CharacterAttribute(Attribute.Agility, this._attributeInitialValue));
@@ -154,6 +176,8 @@ export class Character {
     this.meleeBonus = 0;
     this.mentalBonus = 0;
     this.rangedBonus = 0;
+
+    this._baseline = this.captureState();
   }
 
   private copy(): Character {
@@ -236,6 +260,9 @@ export class Character {
     });
     character.useWeedOfSorcery = this.useWeedOfSorcery;
     character.exiledBackground = this.exiledBackground;
+    character.decisions = this.decisions.map((d) => ({ ...d }));
+    character.stepEffects = this.stepEffects.map((e) => ({ step: e.step, effects: [...e.effects] }));
+    character._baseline = this._baseline;
 
     return character;
   }
@@ -259,6 +286,98 @@ export class Character {
 
   get steps() {
     return this._steps;
+  }
+
+  get limits(): ICreationLimits {
+    switch (this.creationMode) {
+      case CreationMode.NoGods:
+        return { attribute: 12, skill: 3, capAttributes: true };
+      case CreationMode.HouseRule:
+        return { attribute: 11, skill: 4, capAttributes: true };
+      default:
+        return { attribute: 14, skill: 5, capAttributes: false };
+    }
+  }
+
+  /** Stores a decision for the annex. Repeating a decision within the same step replaces the earlier one. */
+  decide(step: CreationStep, label: string, choice: string, method: string = DecisionMethod.Selected) {
+    const decision = { step, label, choice, method };
+    const existing = this.decisions.filter((d) => d.step === step && d.label === label)[0];
+
+    if (existing) {
+      this.decisions[this.decisions.indexOf(existing)] = decision;
+    } else {
+      this.decisions.push(decision);
+    }
+  }
+
+  /** Stores what changed on the character since the last call, attributed to the given step. */
+  recordEffects(step: CreationStep, notes: string[]) {
+    const before = this._baseline;
+    const after = this.captureState();
+    const effects: string[] = [];
+    const signed = (n: number) => (n > 0 ? `+${n}` : n.toString());
+
+    after.attributes.forEach((value, attr) => {
+      if (value !== before.attributes[attr]) {
+        const name = AttributesHelper.getAttributeName(attr);
+        effects.push(`${name} ${signed(value - before.attributes[attr])} (now ${value})`);
+      }
+    });
+
+    after.skills.forEach((skill, id) => {
+      const expertise = skill.expertise - before.skills[id].expertise;
+      const focus = skill.focus - before.skills[id].focus;
+      if (expertise !== 0 || focus !== 0) {
+        const change = `Expertise ${signed(expertise)}, Focus ${signed(focus)}`;
+        effects.push(`${SkillsHelper.getSkillName(id)}: ${change} (now ${skill.expertise}/${skill.focus})`);
+      }
+    });
+
+    for (var talent in after.talents) {
+      if (after.talents[talent] !== before.talents[talent]) {
+        const rank = after.talents[talent] > 1 ? ` (rank ${after.talents[talent]})` : '';
+        effects.push(`Talent: ${talent}${rank}`);
+      }
+    }
+
+    after.languages.slice(before.languages.length).forEach((l) => effects.push(`Language: ${l}`));
+    after.equipment.slice(before.equipment.length).forEach((e) => effects.push(`Equipment: ${e}`));
+    after.spells.slice(before.spells.length).forEach((s) => effects.push(`Spell: ${s}`));
+
+    if (after.fortunePoints !== before.fortunePoints) {
+      effects.push(`Fortune points: ${after.fortunePoints}`);
+    }
+
+    effects.push(...notes);
+
+    if (effects.length > 0) {
+      const existing = this.stepEffects.filter((e) => e.step === step)[0];
+      if (existing) {
+        existing.effects.push(...effects);
+      } else {
+        this.stepEffects.push({ step, effects });
+      }
+    }
+
+    this._baseline = after;
+  }
+
+  private captureState(): ICharacterState {
+    const talents: { [name: string]: number } = {};
+    for (var talent in this.talents) {
+      talents[talent] = this.talents[talent].rank;
+    }
+
+    return {
+      attributes: this.attributes.map((a) => a.value),
+      skills: this.skills.map((s) => ({ expertise: s.expertise, focus: s.focus })),
+      talents,
+      languages: [...this.languages],
+      equipment: [...this.equipment],
+      spells: this.spells.concat(this.pettyEnchantments),
+      fortunePoints: this.fortunePoints,
+    };
   }
 
   addSource(source: Source) {
@@ -352,31 +471,31 @@ export class Character {
     );
   }
 
-  update() {
+  /** Applies the limits of the creation mode and recalculates derived values. Returns a note for each reduced value. */
+  update(): string[] {
+    const { attribute: maxAttribute, skill: maxSkill, capAttributes } = this.limits;
+    const notes: string[] = [];
+
     this.attributes.forEach((attr) => {
-      if (attr.value > 12) {
-        if (this.creationMode === CreationMode.NoGods) {
-          attr.value = 12;
-        } else {
-          if (!this.ancientBloodline) {
-            this.ancientBloodline = true;
-          }
+      if (capAttributes) {
+        if (attr.value > maxAttribute) {
+          const name = AttributesHelper.getAttributeName(attr.attribute);
+          notes.push(`Limit: ${name} reduced from ${attr.value} to ${maxAttribute}`);
+          attr.value = maxAttribute;
         }
-        return;
+      } else if (attr.value > 12) {
+        this.ancientBloodline = true;
       }
     });
 
-    if (this.creationMode === CreationMode.NoGods) {
-      this.skills.forEach((skill) => {
-        if (skill.expertise > 3) skill.expertise = 3;
-        if (skill.focus > 3) skill.focus = 3;
-      });
-    } else {
-      this.skills.forEach((skill) => {
-        if (skill.expertise > 5) skill.expertise = 5;
-        if (skill.focus > 5) skill.focus = 5;
-      });
-    }
+    this.skills.forEach((skill) => {
+      if (skill.expertise > maxSkill || skill.focus > maxSkill) {
+        const name = SkillsHelper.getSkillName(skill.skill);
+        notes.push(`Limit: ${name} reduced from ${skill.expertise}/${skill.focus} to a maximum of ${maxSkill}`);
+        skill.expertise = Math.min(skill.expertise, maxSkill);
+        skill.focus = Math.min(skill.focus, maxSkill);
+      }
+    });
 
     this.vigour = this.attributes[Attribute.Brawn].value + this.skills[Skill.Resistance].expertise;
     this.resolve =
@@ -391,6 +510,8 @@ export class Character {
     this.meleeBonus = this.calculateBonus(this.attributes[Attribute.Brawn].value);
     this.rangedBonus = this.calculateBonus(this.attributes[Attribute.Awareness].value);
     this.mentalBonus = this.calculateBonus(this.attributes[Attribute.Personality].value);
+
+    return notes;
   }
 
   randomAll(dice: number[]) {
@@ -418,6 +539,20 @@ export class Character {
 
     var warStory = WarStoriesHelper.getWarStoryForRoll(dice[9]);
     WarStoriesHelper.applyWarStory(warStory.roll);
+
+    const step = CreationStep.Options;
+    const method = 'Rolled, dice arranged by the player';
+    const { name: homeland } = HomelandsHelper.getHomeland(character.homeland);
+    character.decide(step, 'Homeland', `${homeland} (${dice[0]} + ${dice[1]})`, method);
+    this.decideAspects(step, method, [dice[2], dice[3]]);
+    character.decide(step, 'Caste', `${CastesHelper.getCaste(character.caste).name} (${dice[4]})`, method);
+    character.decide(step, 'Story', `${character.story} (${dice[5]})`, method);
+    const { name: archetype } = ArchetypesHelper.getArchetype(character.archetype);
+    character.decide(step, 'Archetype', `${archetype} (${dice[6]})`, method);
+    character.decide(step, 'Nature', `${NaturesHelper.getNature(character.nature).name} (${dice[7]})`, method);
+    const { name: education } = EducationsHelper.getEducation(character.education);
+    character.decide(step, 'Education', `${education} (${dice[8]})`, method);
+    character.decide(step, 'War Story', `${character.warStory} (${dice[9]})`, method);
 
     //this.pageQueue.push(25); // TODO: remove
 
@@ -451,6 +586,15 @@ export class Character {
     var warStory = WarStoriesHelper.generateWarStory(0);
     WarStoriesHelper.applyWarStory(warStory.roll);
 
+    const step = CreationStep.Options;
+    const method = DecisionMethod.Rolled;
+    this.decideAspects(step, method);
+    character.decide(step, 'Caste', CastesHelper.getCaste(character.caste).name, method);
+    character.decide(step, 'Story', character.story, method);
+    character.decide(step, 'Nature', NaturesHelper.getNature(character.nature).name, method);
+    character.decide(step, 'Education', EducationsHelper.getEducation(character.education).name, method);
+    character.decide(step, 'War Story', character.warStory, method);
+
     this.pageQueue.push(1); // Homeland
     this.pageQueue.push(2); // Homeland Details
     this.pageQueue.push(5); // Attribute Aspect Details
@@ -461,6 +605,13 @@ export class Character {
     this.pageQueue.push(13); // Nature Details
     this.pageQueue.push(15); // Education Details
     this.pageQueue.push(17); // War Story Details
+  }
+
+  private decideAspects(step: CreationStep, method: string, dice?: number[]) {
+    [this.firstAspect, this.secondAspect].forEach((aspect, i) => {
+      const { name } = AttributesHelper.getAttributeAspect(aspect);
+      this.decide(step, `Aspect ${i + 1}`, dice ? `${name} (${dice[i]})` : name, method);
+    });
   }
 
   private calculateBonus(sum: number) {

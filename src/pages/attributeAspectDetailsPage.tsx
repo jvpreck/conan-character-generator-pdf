@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep } from '../common/decisionLog';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
 import { CopyrightDisclaimer } from '../components/CopyrightDisclaimer';
@@ -7,6 +8,11 @@ import { Dialog } from '../components/dialog';
 import { RadioButton } from '../components/radioButton';
 import { Attribute, AttributesHelper } from '../helpers/attributes';
 import { IPageProperties, PageIdentity } from './pageFactory';
+
+function applyLimit(value: number) {
+  const { attribute, capAttributes } = character.limits;
+  return capAttributes ? Math.min(value, attribute) : value;
+}
 
 interface IMandatoryAttributeSelectionProps {
   attribute: Attribute;
@@ -58,7 +64,7 @@ class MandatoryAttributeSelection extends React.Component<IMandatoryAttributeSel
           />
         </td>
         <td>
-          <div>{value}</div>
+          <div>{applyLimit(value)}</div>
         </td>
       </tr>
     );
@@ -124,7 +130,7 @@ class OptionalAttributeSelection extends React.Component<IOptionalAttributeSelec
         <td>{radioFirst}</td>
         <td>{radioSecond}</td>
         <td>
-          <div>{value}</div>
+          <div>{applyLimit(value)}</div>
         </td>
       </tr>
     );
@@ -268,6 +274,13 @@ export class AttributeAspectDetailsPage extends React.Component<IPageProperties,
   private onNext() {
     if (this._best >= 0 && this._worst >= 0 && this._firstOptional >= 0 && this._secondOptional >= 0) {
       AttributesHelper.applyAttributeAspect(this._best, this._worst, this._firstOptional, this._secondOptional);
+
+      const step = CreationStep.AttributeAspects;
+      character.decide(step, 'Best attribute', AttributesHelper.getAttributeName(this._best));
+      character.decide(step, 'Worst attribute', AttributesHelper.getAttributeName(this._worst));
+      character.decide(step, 'First optional attribute', AttributesHelper.getAttributeName(this._firstOptional));
+      character.decide(step, 'Second optional attribute', AttributesHelper.getAttributeName(this._secondOptional));
+
       Navigation.navigateToPage(PageIdentity.Caste);
     } else {
       Dialog.show('You must select your Best and Worst attribute, and two Optional attributes, before proceeding.');

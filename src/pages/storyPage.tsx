@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character, CreationMode } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -61,7 +62,7 @@ export class StoryPage extends React.Component<IPageProperties, IStoryPageState>
       <div>
         <StorySelection
           showCultStories={this.state.showCultStories}
-          onSelection={(caste) => this.selectStory(caste)}
+          onSelection={(caste) => this.selectStory(caste, DecisionMethod.Selected)}
           onCancel={() => this.hideStories()}
         />
       </div>
@@ -77,12 +78,12 @@ export class StoryPage extends React.Component<IPageProperties, IStoryPageState>
 
   private rollStory() {
     var story = StoriesHelper.generateStory();
-    this.selectStory(story.roll);
+    this.selectStory(story.roll, DecisionMethod.Rolled);
   }
 
   private rollCultStory() {
     var story = StoriesHelper.generateCultStory();
-    this.selectStory(story.roll);
+    this.selectStory(story.roll, DecisionMethod.Rolled);
   }
 
   private showStories(showCultStories: boolean) {
@@ -93,12 +94,13 @@ export class StoryPage extends React.Component<IPageProperties, IStoryPageState>
     this.setState({ showSelection: false, showCultStories: false });
   }
 
-  private selectStory(id: number) {
+  private selectStory(id: number, method: DecisionMethod) {
     var story = StoriesHelper.getStory(id);
 
     character.story = story.name;
     character.storyId = story.roll;
     StoriesHelper.applyStory(id);
+    character.decide(CreationStep.Story, 'Story', story.name, method);
 
     Navigation.navigateToPage(PageIdentity.StoryDetails);
   }

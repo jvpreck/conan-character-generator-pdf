@@ -100,7 +100,7 @@ class AttributeContainer {
 }
 
 export class AttributeImprovementCollection extends React.Component<AttributeImprovementCollectionProperties, {}> {
-  private _absoluteMax: number = 14;
+  private _absoluteMax: number = character.limits.attribute;
 
   private _points: number;
   private _attributes: AttributeContainer[];
@@ -110,10 +110,6 @@ export class AttributeImprovementCollection extends React.Component<AttributeImp
 
     this._points = props.points;
     this._attributes = [];
-
-    if (character.creationMode === CreationMode.NoGods) {
-      this._absoluteMax = 12;
-    }
 
     switch (props.mode) {
       case AttributeImprovementCollectionMode.Increase:

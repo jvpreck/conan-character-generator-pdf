@@ -100,7 +100,7 @@ class SkillContainer {
     this.skill = skill;
     this.value = value;
     this.minValue = value;
-    this.maxValue = 5;
+    this.maxValue = character.limits.skill;
     this.showDecrease = showDecrease;
     this.showIncrease = showIncrease;
     this.isLegendary = false;

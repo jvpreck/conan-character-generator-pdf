@@ -2,9 +2,11 @@
 import { character, Gender } from '../common/character';
 import { CharacterSerializer } from '../common/characterSerializer';
 import { SetHeaderText } from '../common/extensions';
+import { MarkdownExporter } from '../common/markdownExporter';
+import { PdfExporter } from '../common/pdfExporter';
+import { Button } from '../components/button';
 import { CharacterSheet } from '../components/characterSheet';
 import { CopyrightDisclaimer } from '../components/CopyrightDisclaimer';
-import { PDFNotice } from '../components/PDFNotice';
 import { RadioButton } from '../components/radioButton';
 import { HomelandsHelper } from '../helpers/homelands';
 import { IPageProperties } from './pageFactory';
@@ -46,7 +48,7 @@ export class FinishPage extends React.Component<IPageProperties, {}> {
     //   return <input key={i} type="hidden" name={d.name} value={d.value} />;
     // });
 
-    const names = HomelandsHelper.getNameSuggestions(character.gender)[character.homeland].sort((a, b) => {
+    const names = (HomelandsHelper.getNameSuggestions(character.gender)[character.homeland] || []).sort((a, b) => {
       return a.localeCompare(b);
     });
     const suggestions = names.map((n, i) => {
@@ -57,8 +59,8 @@ export class FinishPage extends React.Component<IPageProperties, {}> {
       <div className="page">
         <div className="page-text">
           Your character is finished. You can either use this reference to fill in a character sheet by hand, or use the
-          button at the bottom to export your character to PDF.
-          <PDFNotice />
+          buttons at the bottom to download your character as a PDF or Markdown file, with an annex of all the decisions
+          you have taken.
         </div>
         <div className="panel">
           <div className="header-small">NAME</div>
@@ -66,7 +68,7 @@ export class FinishPage extends React.Component<IPageProperties, {}> {
             <input type="text" onChange={() => this.onNameChanged()} ref={(input) => (this.name = input)} />
             <div>
               <small>
-                <b>Suggestions: </b> <i>{suggestions}</i>
+                <b>Suggestions: </b> <i>{suggestions.length > 0 ? suggestions : 'None'}</i>
               </small>
             </div>
           </div>
@@ -153,6 +155,10 @@ export class FinishPage extends React.Component<IPageProperties, {}> {
         <br />
         <div className="panel">
           <CharacterSheet isVisible={true} />
+        </div>
+        <div className="button-container">
+          <Button text="Download PDF" className="button" onClick={() => PdfExporter.download(character)} />
+          <Button text="Download Markdown" className="button" onClick={() => MarkdownExporter.download(character)} />
         </div>
         <CopyrightDisclaimer />
       </div>

@@ -21,7 +21,7 @@ function getVersion() {
 module.exports = (_env, arg) => {
   const isProdMode = arg.mode === 'production';
   const VERSION = isProdMode ? getVersion() : 'DEV';
-  const BASE_URL = isProdMode ? '/character-generator/' : '/';
+  const BASE_URL = isProdMode ? '/conan-character-generator-pdf/' : '/';
 
   return {
     mode: isProdMode ? 'production' : 'development',
@@ -48,6 +48,8 @@ module.exports = (_env, arg) => {
     },
     resolve: {
       extensions: ['.tsx', '.ts', '.js'],
+      // Optional parts of jsPDF (HTML and SVG rendering) that the PDF export does not use
+      alias: { canvg: false, dompurify: false, html2canvas: false },
     },
     output: {
       filename: isProdMode ? '[name].[contenthash:8].js' : 'bundle.js',

@@ -126,6 +126,10 @@ export class Skills {
     return this._skills[skill].name;
   }
 
+  getSkillNames(skills: Skill[]) {
+    return skills.map((s) => this.getSkillName(s)).join(', ');
+  }
+
   getSkillsForAttribute(attr: Attribute) {
     var skills = [];
 

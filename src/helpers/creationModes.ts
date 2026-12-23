@@ -34,6 +34,10 @@ class CreationModes {
       'Random',
       'All steps are randomized, but you get a chance to rearrange the rolls to better suit the character you want to play.'
     ),
+    [CreationMode.HouseRule]: new CreationModeModel(
+      'House Rule',
+      'Apart from the normal rules, attributes cannot go above 11 and skills cannot go above +4 during creation.'
+    ),
   };
 
   getModes() {

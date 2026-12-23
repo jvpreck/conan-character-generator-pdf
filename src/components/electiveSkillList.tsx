@@ -19,8 +19,8 @@ class ElectiveSkill extends React.Component<IElectiveSkillProperties, {}> {
   render() {
     const { skill, onSelected, isSelected, showCheckBox } = this.props;
 
-    const skillExpertise = character.skills[skill].expertise;
-    const skillFocus = character.skills[skill].focus;
+    const skillExpertise = Math.min(character.skills[skill].expertise, character.limits.skill);
+    const skillFocus = Math.min(character.skills[skill].focus, character.limits.skill);
 
     const checkBox = showCheckBox ? (
       <CheckBox value={skill} onChanged={(val) => onSelected(val)} isChecked={isSelected} />

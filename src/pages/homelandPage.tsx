@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -70,7 +71,7 @@ export class HomelandPage extends React.Component<IPageProperties, IHomelandPage
     ) : (
       <div>
         <HomelandSelection
-          onSelection={(homeland) => this.selectHomeland(homeland)}
+          onSelection={(homeland) => this.selectHomeland(homeland, DecisionMethod.Selected)}
           onCancel={() => this.hideHomelands()}
         />
       </div>
@@ -86,37 +87,37 @@ export class HomelandPage extends React.Component<IPageProperties, IHomelandPage
 
   private rollHomeland() {
     var homeland = HomelandsHelper.generateHomeland();
-    this.selectHomeland(homeland);
+    this.selectHomeland(homeland, DecisionMethod.Rolled);
   }
 
   private rollBrigandHomeland() {
     var homeland = HomelandsHelper.generateBrigandHomeland();
-    this.selectHomeland(homeland);
+    this.selectHomeland(homeland, DecisionMethod.Rolled);
   }
 
   private rollPirateHomeland() {
     var homeland = HomelandsHelper.generatePirateHomeland();
-    this.selectHomeland(homeland);
+    this.selectHomeland(homeland, DecisionMethod.Rolled);
   }
 
   private rollScoutHomeland() {
     var homeland = HomelandsHelper.generateScoutHomeland();
-    this.selectHomeland(homeland);
+    this.selectHomeland(homeland, DecisionMethod.Rolled);
   }
 
   private rollEasternHomeland() {
     var homeland = HomelandsHelper.generateEasternHomeland();
-    this.selectHomeland(homeland);
+    this.selectHomeland(homeland, DecisionMethod.Rolled);
   }
 
   private rollSouthernHomeland() {
     var homeland = HomelandsHelper.generateSouthernHomeland();
-    this.selectHomeland(homeland);
+    this.selectHomeland(homeland, DecisionMethod.Rolled);
   }
 
   private rollKullHomeland() {
     var homeland = HomelandsHelper.generateKullHomeland();
-    this.selectHomeland(homeland);
+    this.selectHomeland(homeland, DecisionMethod.Rolled);
   }
 
   private showHomelands() {
@@ -127,9 +128,10 @@ export class HomelandPage extends React.Component<IPageProperties, IHomelandPage
     this.setState({ showSelection: false });
   }
 
-  private selectHomeland(homeland: HomeLand) {
+  private selectHomeland(homeland: HomeLand, method: DecisionMethod) {
     character.homeland = homeland;
     HomelandsHelper.applyHomeland(homeland);
+    character.decide(CreationStep.Homeland, 'Homeland', HomelandsHelper.getHomeland(homeland).name, method);
     Navigation.navigateToPage(PageIdentity.HomelandDetails);
   }
 }

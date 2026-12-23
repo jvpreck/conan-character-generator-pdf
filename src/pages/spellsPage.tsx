@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -268,6 +269,17 @@ export class SpellsPage extends React.Component<IPageProperties, {}> {
   }
 
   private onNext() {
+    const step = CreationStep.Spells;
+    if (this._enchantments.length > 0) {
+      character.decide(step, 'Petty enchantments', this._enchantments.join(', '));
+    }
+    if (this._spells.length > 0) {
+      character.decide(step, 'Spells', this._spells.join(', '));
+    }
+    if (this._necro) {
+      character.decide(step, 'Necromancer', this._necro);
+    }
+
     this._enchantments.forEach((e) => {
       character.pettyEnchantments.push(e);
     });

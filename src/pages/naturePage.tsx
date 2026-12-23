@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character, CreationMode } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -56,7 +57,10 @@ export class NaturePage extends React.Component<IPageProperties, INaturePageStat
       </div>
     ) : (
       <div>
-        <NatureSelection onSelection={(caste) => this.selectNature(caste)} onCancel={() => this.hideNatures()} />
+        <NatureSelection
+          onSelection={(caste) => this.selectNature(caste, DecisionMethod.Selected)}
+          onCancel={() => this.hideNatures()}
+        />
       </div>
     );
 
@@ -70,7 +74,7 @@ export class NaturePage extends React.Component<IPageProperties, INaturePageStat
 
   private rollNature(source: Source) {
     var nature = NaturesHelper.generateNature(source);
-    this.selectNature(nature);
+    this.selectNature(nature, DecisionMethod.Rolled);
   }
 
   private showNatures() {
@@ -81,9 +85,10 @@ export class NaturePage extends React.Component<IPageProperties, INaturePageStat
     this.setState({ showSelection: false });
   }
 
-  private selectNature(nature: Nature) {
+  private selectNature(nature: Nature, method: DecisionMethod) {
     character.nature = nature;
     NaturesHelper.applyNature(nature);
+    character.decide(CreationStep.Nature, 'Nature', NaturesHelper.getNature(nature).name, method);
     Navigation.navigateToPage(PageIdentity.NatureDetails);
   }
 }

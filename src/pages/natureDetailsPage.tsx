@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
-import { character } from '../common/character';
+import { character, CreationMode } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { Navigation } from '../common/navigator';
 import { AttributeView } from '../components/attribute';
 import { Button } from '../components/button';
@@ -10,7 +11,7 @@ import { SkillView } from '../components/skill';
 import { TalentList } from '../components/talentList';
 import { AttributesHelper } from '../helpers/attributes';
 import { NaturesHelper } from '../helpers/natures';
-import { Skill } from '../helpers/skills';
+import { Skill, SkillsHelper } from '../helpers/skills';
 import { IPageProperties, PageIdentity } from './pageFactory';
 
 export class NatureDetailsPage extends React.Component<IPageProperties, {}> {
@@ -84,6 +85,13 @@ export class NatureDetailsPage extends React.Component<IPageProperties, {}> {
 
     if (this._electiveSkills.length === 2) {
       character.addTalent(this._selectedTalent);
+
+      const electiveMethod =
+        character.creationMode === CreationMode.Random ? 'First selected, second rolled' : DecisionMethod.Selected;
+      const electives = SkillsHelper.getSkillNames(this._electiveSkills);
+      character.decide(CreationStep.Nature, 'Elective skills', electives, electiveMethod);
+      character.decide(CreationStep.Nature, 'Talent', this._selectedTalent);
+
       Navigation.navigateToPage(PageIdentity.Education);
     } else {
       Dialog.show('You must select 2 Elective Skills before proceeding.');
