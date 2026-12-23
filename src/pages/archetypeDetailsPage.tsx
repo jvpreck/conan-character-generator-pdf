@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
-import { character } from '../common/character';
+import { character, CreationMode } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
 import { CopyrightDisclaimer } from '../components/CopyrightDisclaimer';
@@ -11,7 +12,7 @@ import { TalentDescription } from '../components/talentDescription';
 import { TalentSelection } from '../components/talentSelection';
 import { Archetype, ArchetypesHelper } from '../helpers/archetypes';
 import { EquipmentHelper } from '../helpers/equipment';
-import { Skill } from '../helpers/skills';
+import { Skill, SkillsHelper } from '../helpers/skills';
 import { TalentsHelper } from '../helpers/talents';
 import { IPageProperties, PageIdentity } from './pageFactory';
 
@@ -176,6 +177,15 @@ export class ArchetypeDetailsPage extends React.Component<IPageProperties, {}> {
         }
 
         character.addTalent(this._talent);
+        character.decide(CreationStep.Archetype, 'Talent', this._talent);
+      }
+
+      const electiveMethod =
+        character.creationMode === CreationMode.Random ? 'First selected, second rolled' : DecisionMethod.Selected;
+      const electives = SkillsHelper.getSkillNames(this._electiveSkills);
+      character.decide(CreationStep.Archetype, 'Elective skills', electives, electiveMethod);
+      if (this._selectedEquipment.length > 0) {
+        character.decide(CreationStep.Archetype, 'Equipment', this._selectedEquipment.join(', '));
       }
 
       Navigation.navigateToPage(PageIdentity.Nature);

@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character, CreationMode } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { AttributeAspectsSelection } from '../components/attributeAspectsSelection';
@@ -50,7 +51,7 @@ export class AttributeAspectsPage extends React.Component<IPageProperties, IAttr
         <AttributeAspectsSelection
           onFirstAspectSelection={(aspect) => this.selectAspect(aspect, 1)}
           onSecondAspectSelection={(aspect) => this.selectAspect(aspect, 2)}
-          onConfirm={() => this.onNext()}
+          onConfirm={() => this.onNext(DecisionMethod.Selected)}
           onCancel={() => this.hideAspects()}
         />
       </div>
@@ -69,7 +70,7 @@ export class AttributeAspectsPage extends React.Component<IPageProperties, IAttr
     var aspect2 = AttributesHelper.generateAttributeAspect(source);
     character.firstAspect = aspect1;
     character.secondAspect = aspect2;
-    this.onNext();
+    this.onNext(DecisionMethod.Rolled);
   }
 
   private showAspects() {
@@ -88,7 +89,12 @@ export class AttributeAspectsPage extends React.Component<IPageProperties, IAttr
     }
   }
 
-  private onNext() {
+  private onNext(method: DecisionMethod) {
+    [character.firstAspect, character.secondAspect].forEach((aspect, i) => {
+      const name = AttributesHelper.getAttributeAspect(aspect).name;
+      character.decide(CreationStep.AttributeAspects, `Aspect ${i + 1}`, name, method);
+    });
+
     Navigation.navigateToPage(PageIdentity.AttributeAspectDetails);
   }
 }

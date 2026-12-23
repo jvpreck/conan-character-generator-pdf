@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { ArchetypeSelection } from '../components/archetypeSelection';
@@ -63,7 +64,7 @@ export class ArchetypePage extends React.Component<IPageProperties, IArchetypePa
     ) : (
       <div>
         <ArchetypeSelection
-          onSelection={(caste) => this.selectArchetype(caste)}
+          onSelection={(caste) => this.selectArchetype(caste, DecisionMethod.Selected)}
           onCancel={() => this.hideArchetypes()}
         />
       </div>
@@ -79,27 +80,27 @@ export class ArchetypePage extends React.Component<IPageProperties, IArchetypePa
 
   private rollArchetype() {
     var archetype = ArchetypesHelper.generateArchetype();
-    this.selectArchetype(archetype);
+    this.selectArchetype(archetype, DecisionMethod.Rolled);
   }
 
   private rollMercenaryArchetype() {
     var archetype = ArchetypesHelper.generateMercenaryArchetype();
-    this.selectArchetype(archetype);
+    this.selectArchetype(archetype, DecisionMethod.Rolled);
   }
 
   private rollWandererArchetype() {
     var archetype = ArchetypesHelper.generateWandererArchetype();
-    this.selectArchetype(archetype);
+    this.selectArchetype(archetype, DecisionMethod.Rolled);
   }
 
   private rollNobleArchetype() {
     var archetype = ArchetypesHelper.generateKingArchetype();
-    this.selectArchetype(archetype);
+    this.selectArchetype(archetype, DecisionMethod.Rolled);
   }
 
   private rollExileArchetype() {
     var archetype = ArchetypesHelper.generateExileArchetype();
-    this.selectArchetype(archetype);
+    this.selectArchetype(archetype, DecisionMethod.Rolled);
   }
 
   private showArchetypes() {
@@ -110,9 +111,10 @@ export class ArchetypePage extends React.Component<IPageProperties, IArchetypePa
     this.setState({ showSelection: false });
   }
 
-  private selectArchetype(archetype: Archetype) {
+  private selectArchetype(archetype: Archetype, method: DecisionMethod) {
     character.archetype = archetype;
     ArchetypesHelper.applyArchetype(archetype);
+    character.decide(CreationStep.Archetype, 'Archetype', ArchetypesHelper.getArchetype(archetype).name, method);
     Navigation.navigateToPage(PageIdentity.ArchetypeDetails);
   }
 }

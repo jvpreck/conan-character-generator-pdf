@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -16,6 +17,9 @@ export class EquipmentPage extends React.Component<IPageProperties, {}> {
   private _weapon: number;
   private _provenance: number;
   private _equipmentSource: Source;
+  private _belongingMethod = DecisionMethod.Selected;
+  private _garmentMethod = DecisionMethod.Selected;
+  private _weaponMethod = DecisionMethod.Selected;
 
   constructor(props: IPageProperties) {
     super(props);
@@ -92,43 +96,52 @@ export class EquipmentPage extends React.Component<IPageProperties, {}> {
 
   private onBelongingSelected(index: number) {
     this._belonging = index;
+    this._belongingMethod = DecisionMethod.Selected;
     this.forceUpdate();
   }
 
   private randomBelonging() {
     this._belonging = Math.floor(Math.random() * EquipmentHelper.getBelongings(this._equipmentSource).length);
+    this._belongingMethod = DecisionMethod.Rolled;
     this.forceUpdate();
   }
 
   private onGarmentSelected(index: number) {
     this._garment = index;
+    this._garmentMethod = DecisionMethod.Selected;
     this.forceUpdate();
   }
 
   private randomGarment() {
     this._garment = Math.floor(Math.random() * EquipmentHelper.getGarments(this._equipmentSource).length);
+    this._garmentMethod = DecisionMethod.Rolled;
     this.forceUpdate();
   }
 
   private onWeaponSelected(index: number) {
     this._weapon = index;
+    this._weaponMethod = DecisionMethod.Selected;
     this.forceUpdate();
   }
 
   private onProvenanceSelected(index: number) {
     this._provenance = index;
+    this._weaponMethod = DecisionMethod.Selected;
     this.forceUpdate();
   }
 
   private randomWeapon() {
     this._weapon = Math.floor(Math.random() * EquipmentHelper.getProvenanceWeapons(this._equipmentSource).length);
     this._provenance = Math.floor(Math.random() * EquipmentHelper.getProvenances(this._equipmentSource).length);
+    this._weaponMethod = DecisionMethod.Rolled;
     this.forceUpdate();
   }
 
   private onNext() {
-    character.addEquipment(EquipmentHelper.getBelongings(this._equipmentSource)[this._belonging]);
-    character.addEquipment(EquipmentHelper.getGarments(this._equipmentSource)[this._garment]);
+    const belonging = EquipmentHelper.getBelongings(this._equipmentSource)[this._belonging];
+    const garment = EquipmentHelper.getGarments(this._equipmentSource)[this._garment];
+    character.addEquipment(belonging);
+    character.addEquipment(garment);
 
     var weapon = EquipmentHelper.getProvenanceWeapons(this._equipmentSource)[this._weapon];
     var provenance = EquipmentHelper.getProvenances(this._equipmentSource)[this._provenance];
@@ -140,6 +153,10 @@ export class EquipmentPage extends React.Component<IPageProperties, {}> {
 
     character.addEquipment(provenance);
     character.provenanceWeapon = weapon;
+
+    character.decide(CreationStep.Equipment, 'Belonging', belonging, this._belongingMethod);
+    character.decide(CreationStep.Equipment, 'Garment', garment, this._garmentMethod);
+    character.decide(CreationStep.Equipment, 'Weapon and provenance', provenance, this._weaponMethod);
 
     if (character.hasSpells()) {
       Navigation.navigateToPage(PageIdentity.Spells);

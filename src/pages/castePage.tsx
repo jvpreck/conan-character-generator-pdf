@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character, CreationMode } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -57,7 +58,10 @@ export class CastePage extends React.Component<IPageProperties, ICastePageState>
       </div>
     ) : (
       <div>
-        <CasteSelection onSelection={(caste) => this.selectCaste(caste)} onCancel={() => this.hideCastes()} />
+        <CasteSelection
+          onSelection={(caste) => this.selectCaste(caste, DecisionMethod.Selected)}
+          onCancel={() => this.hideCastes()}
+        />
       </div>
     );
 
@@ -71,7 +75,7 @@ export class CastePage extends React.Component<IPageProperties, ICastePageState>
 
   private rollCaste(source: Source) {
     var caste = CastesHelper.generateCaste(source);
-    this.selectCaste(caste);
+    this.selectCaste(caste, DecisionMethod.Rolled);
   }
 
   private showCastes() {
@@ -82,9 +86,10 @@ export class CastePage extends React.Component<IPageProperties, ICastePageState>
     this.setState({ showSelection: false });
   }
 
-  private selectCaste(caste: Caste) {
+  private selectCaste(caste: Caste, method: DecisionMethod) {
     character.caste = caste;
     CastesHelper.applyCaste(caste);
+    character.decide(CreationStep.Caste, 'Caste', CastesHelper.getCaste(caste).name, method);
     Navigation.navigateToPage(PageIdentity.CasteDetails);
   }
 }

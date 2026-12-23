@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -68,7 +69,10 @@ export class EducationPage extends React.Component<IPageProperties, IEducationPa
       </div>
     ) : (
       <div>
-        <EducationSelection onSelection={(edu) => this.selectEducation(edu)} onCancel={() => this.hideEducations()} />
+        <EducationSelection
+          onSelection={(edu) => this.selectEducation(edu, DecisionMethod.Selected)}
+          onCancel={() => this.hideEducations()}
+        />
       </div>
     );
 
@@ -82,7 +86,7 @@ export class EducationPage extends React.Component<IPageProperties, IEducationPa
 
   private rollEducation(magnitude: number) {
     var education = EducationsHelper.generateEducation(magnitude);
-    this.selectEducation(education);
+    this.selectEducation(education, DecisionMethod.Rolled);
   }
 
   private showEducations() {
@@ -93,8 +97,9 @@ export class EducationPage extends React.Component<IPageProperties, IEducationPa
     this.setState({ showSelection: false });
   }
 
-  private selectEducation(education: Education) {
+  private selectEducation(education: Education, method: DecisionMethod) {
     character.education = education;
+    character.decide(CreationStep.Education, 'Education', EducationsHelper.getEducation(education).name, method);
     Navigation.navigateToPage(PageIdentity.EducationDetails);
   }
 }

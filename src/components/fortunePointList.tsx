@@ -17,7 +17,7 @@ export class FortunePointList extends React.Component<IFortunePointListPropertie
 
   render() {
     const attributes = character.attributes.map((a, i) => {
-      if (a.value < 14) {
+      if (a.value < character.limits.attribute) {
         return (
           <tr key={i}>
             <td>

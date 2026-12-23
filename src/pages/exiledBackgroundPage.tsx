@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -42,7 +43,7 @@ export class ExiledBackgroundPage extends React.Component<IPageProperties, IExil
     ) : (
       <div>
         <ExiledBackgroundSelection
-          onSelection={(bg) => this.selectBackground(bg)}
+          onSelection={(bg) => this.selectBackground(bg, DecisionMethod.Selected)}
           onCancel={() => this.hideBackgrounds()}
         />
       </div>
@@ -58,7 +59,7 @@ export class ExiledBackgroundPage extends React.Component<IPageProperties, IExil
 
   private rollBackground() {
     var bg = ExiledBackgroundHelper.generateBackground();
-    this.selectBackground(bg);
+    this.selectBackground(bg, DecisionMethod.Rolled);
   }
 
   private showBackgrounds() {
@@ -69,9 +70,15 @@ export class ExiledBackgroundPage extends React.Component<IPageProperties, IExil
     this.setState({ showSelection: false });
   }
 
-  private selectBackground(bg: ExiledBackground) {
+  private selectBackground(bg: ExiledBackground, method: DecisionMethod) {
     character.exiledBackground = bg;
     ExiledBackgroundHelper.applyBackground(bg);
+    character.decide(
+      CreationStep.ExiledBackground,
+      'Background',
+      ExiledBackgroundHelper.getBackground(bg).name,
+      method
+    );
     Navigation.navigateToPage(PageIdentity.ExiledBackgroundDetails);
   }
 }

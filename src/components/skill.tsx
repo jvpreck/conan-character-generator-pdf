@@ -20,11 +20,11 @@ export class SkillView extends React.Component<ISkillProperties, {}> {
         <div className="skill-name">{SkillsHelper.getSkillName(skill)}</div>
         <div className="skill-expertise">
           Expertise (+{points})&nbsp;
-          {character.skills[skill].expertise}
+          {Math.min(character.skills[skill].expertise, character.limits.skill)}
         </div>
         <div className="skill-focus">
           Focus (+{points})&nbsp;
-          {character.skills[skill].focus}
+          {Math.min(character.skills[skill].focus, character.limits.skill)}
         </div>
       </div>
     );

@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep } from '../common/decisionLog';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
 import { CopyrightDisclaimer } from '../components/CopyrightDisclaimer';
@@ -106,6 +107,8 @@ export class ExiledBackgroundDetailsPage extends React.Component<IPageProperties
 
     character.attributes[this._attribute].value--;
     character.addTalent(this._selectedTalent);
+    character.decide(CreationStep.ExiledBackground, 'Lost attribute', Attribute[this._attribute]);
+    character.decide(CreationStep.ExiledBackground, 'Talent', this._selectedTalent);
 
     Navigation.navigateToPage(PageIdentity.AttributesAndSkills);
   }

@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep } from '../common/decisionLog';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
 import { CopyrightDisclaimer } from '../components/CopyrightDisclaimer';
@@ -7,10 +8,12 @@ import { ElectiveSkillList } from '../components/electiveSkillList';
 import { SkillView } from '../components/skill';
 import { TalentDescription } from '../components/talentDescription';
 import { Caste, CastesHelper } from '../helpers/castes';
-import { Skill } from '../helpers/skills';
+import { Skill, SkillsHelper } from '../helpers/skills';
 import { IPageProperties, PageIdentity } from './pageFactory';
 
 export class CasteDetailsPage extends React.Component<IPageProperties, {}> {
+  private _electiveSkills: Skill[] = [];
+
   constructor(props: IPageProperties) {
     super(props);
   }
@@ -24,7 +27,11 @@ export class CasteDetailsPage extends React.Component<IPageProperties, {}> {
 
     const skill =
       caste.id === Caste.Tribesperson ? (
-        <ElectiveSkillList points={1} skills={[Skill.Animal_Handling, Skill.Healing]} />
+        <ElectiveSkillList
+          points={1}
+          skills={[Skill.Animal_Handling, Skill.Healing]}
+          onUpdated={(skills) => this.onElectiveSkillsUpdated(skills)}
+        />
       ) : (
         <SkillView skill={caste.skill} points={1} />
       );
@@ -54,7 +61,16 @@ export class CasteDetailsPage extends React.Component<IPageProperties, {}> {
     );
   }
 
+  private onElectiveSkillsUpdated(skills: Skill[]) {
+    this._electiveSkills = skills;
+    this.forceUpdate();
+  }
+
   private onNext() {
+    if (this._electiveSkills.length > 0) {
+      character.decide(CreationStep.Caste, 'Skill', SkillsHelper.getSkillNames(this._electiveSkills));
+    }
+
     Navigation.navigateToPage(PageIdentity.Story);
   }
 }

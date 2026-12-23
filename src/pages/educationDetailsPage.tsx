@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
-import { character } from '../common/character';
+import { character, CreationMode } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
 import { CopyrightDisclaimer } from '../components/CopyrightDisclaimer';
@@ -10,7 +11,7 @@ import { SkillView } from '../components/skill';
 import { TalentList } from '../components/talentList';
 import { TalentSelection } from '../components/talentSelection';
 import { EducationsHelper } from '../helpers/educations';
-import { Skill } from '../helpers/skills';
+import { Skill, SkillsHelper } from '../helpers/skills';
 import { Source } from '../helpers/sources';
 import { IPageProperties, PageIdentity } from './pageFactory';
 
@@ -114,6 +115,15 @@ export class EducationDetailsPage extends React.Component<IPageProperties, {}> {
     if (this._electiveSkills.length === 2) {
       character.addTalent(this._selectedTalent);
       character.addEquipment(this._selectedEquipment);
+
+      const electiveMethod =
+        character.creationMode === CreationMode.Random ? 'First selected, second rolled' : DecisionMethod.Selected;
+      const electives = SkillsHelper.getSkillNames(this._electiveSkills);
+      character.decide(CreationStep.Education, 'Elective skills', electives, electiveMethod);
+      character.decide(CreationStep.Education, 'Talent', this._selectedTalent);
+      if (this._selectedEquipment) {
+        character.decide(CreationStep.Education, 'Equipment', this._selectedEquipment);
+      }
 
       if (character.isExile()) {
         Navigation.navigateToPage(PageIdentity.ExiledBackground);

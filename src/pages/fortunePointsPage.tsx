@@ -1,10 +1,13 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
 import { CopyrightDisclaimer } from '../components/CopyrightDisclaimer';
 import { FortunePointList } from '../components/fortunePointList';
+import { AttributesHelper } from '../helpers/attributes';
+import { SkillsHelper } from '../helpers/skills';
 import { IPageProperties, PageIdentity } from './pageFactory';
 
 export class FortunePointsPage extends React.Component<IPageProperties, {}> {
@@ -42,19 +45,24 @@ export class FortunePointsPage extends React.Component<IPageProperties, {}> {
   }
 
   private onNext() {
+    let choice = 'None';
+
     if (this._selection !== 'None') {
       if (this._selection.indexOf('attr-') > -1) {
         const attr = this._selection.substr(this._selection.indexOf('attr-') + 5);
         character.attributes[parseInt(attr)].value++;
+        choice = `${AttributesHelper.getAttributeName(parseInt(attr))} +1`;
       } else if (this._selection.indexOf('skill-') > -1) {
         const skill = this._selection.substr(this._selection.indexOf('skill-') + 6);
         character.skills[parseInt(skill)].expertise += 2;
         character.skills[parseInt(skill)].focus += 2;
+        choice = `${SkillsHelper.getSkillName(parseInt(skill))} +2`;
       }
 
       character.fortunePoints = 2;
     }
 
+    character.decide(CreationStep.FortunePoints, 'Fortune point sacrificed for', choice);
     Navigation.navigateToPage(PageIdentity.Equipment);
   }
 }

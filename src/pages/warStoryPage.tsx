@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character, CreationMode } from '../common/character';
+import { CreationStep, DecisionMethod } from '../common/decisionLog';
 import { SetHeaderText } from '../common/extensions';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
@@ -240,7 +241,7 @@ export class WarStoryPage extends React.Component<IPageProperties, IWarStoryPage
           <WarStorySelection
             header={`Select ${type}`}
             options={this._candidates}
-            onSelection={(story) => this.selectWarStory(story)}
+            onSelection={(story) => this.selectWarStory(story, DecisionMethod.Selected)}
             onCancel={() => this.hideWarStories()}
           />
         </div>
@@ -274,7 +275,7 @@ export class WarStoryPage extends React.Component<IPageProperties, IWarStoryPage
 
   private rollWarStory(source: Source) {
     var story = WarStoriesHelper.generateWarStory(source * 100);
-    this.selectWarStory(story.roll);
+    this.selectWarStory(story.roll, DecisionMethod.Rolled);
   }
 
   private showWarStories() {
@@ -285,12 +286,13 @@ export class WarStoryPage extends React.Component<IPageProperties, IWarStoryPage
     this.setState({ showSelection: false, showOptions: false });
   }
 
-  private selectWarStory(id: number) {
+  private selectWarStory(id: number, method: DecisionMethod) {
     var story = WarStoriesHelper.getWarStory(id);
 
     character.warStory = story.description;
     character.warStoryId = story.roll;
     WarStoriesHelper.applyWarStory(id);
+    character.decide(CreationStep.NotableEvent, 'Notable event', story.description, method);
 
     Navigation.navigateToPage(PageIdentity.WarStoryDetails);
   }

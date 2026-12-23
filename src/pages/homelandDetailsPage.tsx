@@ -1,5 +1,6 @@
 ﻿import * as React from 'react';
 import { character } from '../common/character';
+import { CreationStep } from '../common/decisionLog';
 import { Navigation } from '../common/navigator';
 import { Button } from '../components/button';
 import { CopyrightDisclaimer } from '../components/CopyrightDisclaimer';
@@ -110,14 +111,17 @@ export class HomelandDetailsPage extends React.Component<IPageProperties, {}> {
   private onNext() {
     if (this._selectedLanguage) {
       character.addLanguage(this._selectedLanguage);
+      character.decide(CreationStep.Homeland, 'Mother tongue', this._selectedLanguage);
     }
 
     if (this._selectedRegion) {
       character.region = this._selectedRegion;
+      character.decide(CreationStep.Homeland, 'Region', this._selectedRegion);
     }
 
     if (this._selectedTalent) {
       character.addTalent(this._selectedTalent);
+      character.decide(CreationStep.Homeland, 'Talent', this._selectedTalent);
     }
 
     Navigation.navigateToPage(PageIdentity.Attributes);
